@@ -19,7 +19,7 @@ services:
       - /mnt/media/movies:/media/movies:ro,z
       - /mnt/media/music:/media/music:ro,z
       - /mnt/media/tv:/media/tv:ro,z
-      - /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro,z
+      - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/certs/ca-certificates.crt:ro,z
       - /home/user/beau_music:/media/beau_music:z
     labels:
       glance.name: Jellyfin

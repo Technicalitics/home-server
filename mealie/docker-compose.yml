@@ -9,7 +9,7 @@ services:
           memory: 1000M
     volumes:
       - /srv/docker/data/mealie:/app/data/:Z
-      - /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro,z
+      - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/certs/ca-certificates.crt:ro,z
     env_file:
       - .env
     network_mode: service:netbird

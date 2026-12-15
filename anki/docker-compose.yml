@@ -1,0 +1,16 @@
+services:
+  anki-sync-server:
+    build:
+      context: ./  # dir containing Dockerfile + entrypoint.sh
+      dockerfile: Dockerfile        # or Dockerfile.distroless
+      args:
+        ANKI_VERSION: "26.09.4"     # set to the latest Anki version
+    image: anki-sync-server:local
+    container_name: anki-sync-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8091:8080"
+    env_file:
+      - .env
+    volumes:
+      - /srv/docker/data/anki:/anki_data:Z

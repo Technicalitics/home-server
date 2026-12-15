@@ -20,24 +20,46 @@ Hosting, using, and sharing services on my server allow me to build operational 
 
 ## Services
 
+Always-on services live at the repository root:
+
 | Service | Description |
 |---------|-------------|
+| [anki](anki/) | Anki sync server |
 | [authentik](authentik/) | Identity provider & SSO |
+| [degoog](degoog/) | Private search front end (via VPN) |
+| [glance](glance/) | Dashboard with feeds |
+| [habitica](habitica/) | Habit tracking RPG |
 | [immich](immich/) | Photo & video management |
 | [jellyfin](jellyfin/) | Media server |
-| [donetick](donetick/) | Todo list with badges |
-| [invidious](invidious/) | YouTube front-end |
-| [glance](glance/) | Dashboard with feeds |
-| [owntracks](owntracks/) | Location tracking |
-| [actual_budget](actual_budget/) | Budget tracking |
-| [ntfy](ntfy/) | Push notifications |
-| [media_stack](media_stack/) | Media download & management |
-| [searxng](searxng/) | Private metasearch |
-| [neko](neko/) | Virtual browser |
+| [mealie](mealie/) | Recipe manager |
 | [monitoring](monitoring/) | Prometheus, Loki, Grafana observability stack |
+| [ntfy](ntfy/) | Push notifications |
+| [owntracks](owntracks/) | Location tracking |
+| [radicale](radicale/) | CalDAV/CardDAV server |
+| [sure](sure/) | Personal finance |
+
+`on_demand/` holds configurations for services that are started only when needed:
+
+| Service | Description |
+|---------|-------------|
+| [crafty](on_demand/crafty/) | Minecraft server manager |
+| [cryptpad](on_demand/cryptpad/) | Encrypted office suite |
+| [donetick](on_demand/donetick/) | Todo list with badges |
+| [invidious](on_demand/invidious/) | YouTube front-end |
+| [media_stack](on_demand/media_stack/) | Media download & management |
+| [neko](on_demand/neko/) | Virtual browser |
+| [vdoninja](on_demand/vdoninja/) | Virtual display and video relay |
+
+`archived/` holds retired service configurations, such as [searxng](archived/searxng/), [actual_budget](archived/actual_budget/), and [linguacafe](archived/linguacafe/). SearXNG has been replaced by [degoog](degoog/).
+
 ## Structure
 
-Each service directory contains `docker-compose.yml`, `.env.example`, and `README.md`.
+Each service directory contains a `docker-compose.yml`; many also include `.env.example` and `README.md`.
+
+`on_demand/cryptpad` and `on_demand/vdoninja` build from upstream code that is not tracked in this repository. Fetch it separately:
+
+- [cryptpad/sso](https://github.com/cryptpad/sso) into `on_demand/cryptpad/sso` (tested at `7c44ebb`)
+- [steveseguin/offline_deployment](https://github.com/steveseguin/offline_deployment) into `on_demand/vdoninja` (tested at `77948ff`)
 
 ## Setup
 
@@ -55,5 +77,5 @@ Use `update_all.sh` to update all services at once with parallel execution. See 
 
 ## License
 
-MIT - feel free to use as reference
+MIT - see [LICENSE](LICENSE).
 

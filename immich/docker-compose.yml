@@ -17,7 +17,7 @@ services:
     volumes:
       - ${UPLOAD_LOCATION}:/data:z
       - /etc/localtime:/etc/localtime:ro,z
-      - /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/cert.pem:ro,z
+      - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/ssl/cert.pem:ro,z
     env_file:
       - .env
     environment:

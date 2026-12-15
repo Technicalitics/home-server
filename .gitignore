@@ -1,3 +1,15 @@
-# ignore secrets files
+# ignore secrets and local environment files
 **/.env
-**/.env.bak
+**/.env.*
+!**/.env.example
+
+# local VPN and runtime artifacts
+**/exit_node/*.conf
+**/*.bak
+**/*.zip
+monitoring/logs.txt
+
+# Vendored upstream code (fetch separately)
+on_demand/cryptpad/sso/
+on_demand/vdoninja/*
+!on_demand/vdoninja/docker-compose.yml

@@ -12,6 +12,7 @@ services:
     volumes:
       - /srv/docker/data/ntfy/cache:/var/cache/ntfy:z
       - /srv/docker/data/ntfy/config:/etc/ntfy:z
+      - /srv/docker/data/ntfy/templates:/etc/ntfy/templates:ro,z
     labels:
       glance.name: ntfy
       glance.icon: /assets/ntfy.png

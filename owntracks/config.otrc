@@ -1,5 +1,5 @@
 {
-  "host" : "tracks.server.netbird.cloud",
+  "host" : "tracks.example.com",
   "locatorDisplacement" : 200,
   "subTopic" : "",
   "encryptionKey" : "",
@@ -24,7 +24,7 @@
 
   ],
   "ws" : false,
-  "username" : "liam",
+  "username" : "user",
   "tid" : "",
   "days" : -1,
   "osmTemplate" : "",

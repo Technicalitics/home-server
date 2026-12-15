@@ -1,0 +1,54 @@
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: nb-gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /var/run
+    environment:
+      - VPN_SERVICE_PROVIDER=ivpn
+      - VPN_TYPE=openvpn
+      - OPENVPN_USER=${IVPN_OPENVPN_USER}
+      - OPENVPN_PASSWORD=${IVPN_OPENVPN_PASSWORD}
+      - OPENVPN_PROTOCOL=udp
+      - SERVER_COUNTRIES=Germany
+      - FIREWALL=on
+      - TZ=${TZ:-UTC}
+    ports:
+      - "127.0.0.1:51280:51280/udp"
+    volumes:
+      - gluetun-state:/gluetun
+
+  netbird:
+    image: netbirdio/netbird:rootless-latest
+    container_name: nb-exit
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
+    environment:
+      - NB_SETUP_KEY=${NB_SETUP_KEY}
+      - NB_ENABLE_ROSENPASS=true
+      - NB_HOSTNAME=nb-exit-germany
+      - TZ=${TZ:-UTC}
+    volumes:
+      - netbird-state:/var/lib/netbird:z
+
+volumes:
+  gluetun-state:
+  netbird-state:

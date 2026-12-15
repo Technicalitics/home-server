@@ -1,0 +1,82 @@
+# Upstream publishes the server and client together in habitica-server, so this
+# stack only needs the server and MongoDB. No local Dockerfile is required.
+# Set HABITICA_IMAGE to the zeedif fork to enable OpenID Connect SSO.
+services:
+  server:
+    image: ${HABITICA_IMAGE:-docker.io/awinterstein/habitica-server:5.53.1}
+    container_name: habitica
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - NODE_DB_URI=${NODE_DB_URI:-mongodb://mongo/habitica?replicaSet=rs}
+      - BASE_URL=${BASE_URL:-https://habitica.server.netbird.cloud}
+      - INVITE_ONLY=${INVITE_ONLY:-false}
+      - SESSION_SECRET=${SESSION_SECRET:?set SESSION_SECRET in .env}
+      - SESSION_SECRET_KEY=${SESSION_SECRET_KEY:?set SESSION_SECRET_KEY in .env}
+      - EMAIL_SERVER_URL=${EMAIL_SERVER_URL:-}
+      - EMAIL_SERVER_PORT=${EMAIL_SERVER_PORT:-587}
+      - EMAIL_SERVER_AUTH_USER=${EMAIL_SERVER_AUTH_USER:-}
+      - EMAIL_SERVER_AUTH_PASSWORD=${EMAIL_SERVER_AUTH_PASSWORD:-}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      # Optional OpenID Connect SSO, only used by the zeedif fork image.
+      - OIDC_ISSUER=${OIDC_ISSUER:-}
+      - OIDC_CLIENT_ID=${OIDC_CLIENT_ID:-}
+      - OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET:-}
+      - OIDC_NAME=${OIDC_NAME:-}
+      - TZ=${TZ:-UTC}
+    ports:
+      - "127.0.0.1:${HABITICA_PORT:-3005}:3000"
+    networks:
+      - habitica
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/', r => process.exit(r.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    labels:
+      glance.name: Habitica
+      glance.icon: /assets/habitica.png
+      glance.url: https://habitica.server.netbird.cloud
+      glance.description: Habit tracking RPG
+      glance.id: habitica
+      glance.category: user-facing
+
+  mongo:
+    image: docker.io/mongo:${MONGO_VERSION:-7.0}
+    container_name: habitica-mongo
+    restart: unless-stopped
+    hostname: mongo
+    command: ["--replSet", "rs", "--bind_ip_all", "--port", "27017"]
+    environment:
+      - TZ=${TZ:-UTC}
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate() }" | mongosh --port 27017 --quiet
+      interval: 10s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 1s
+      retries: 30
+    volumes:
+      - /srv/docker/data/habitica/mongo/db:/data/db:rw,z
+      - /srv/docker/data/habitica/mongo/configdb:/data/configdb:z
+    networks:
+      habitica:
+        aliases:
+          - mongo
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      glance.parent: habitica
+      glance.name: MongoDB
+
+networks:
+  habitica:
+    driver: bridge

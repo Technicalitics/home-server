@@ -1,0 +1,12 @@
+services:
+  radicale:
+    image: tomsquest/docker-radicale:latest
+    container_name: radicale
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5232:5232"
+    environment:
+      - UID=1000
+      - GID=1000
+    volumes:
+      - /srv/docker/data/radicale/radicale-data:/data:z

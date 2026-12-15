@@ -98,10 +98,13 @@ services:
     ports:
       - "127.0.0.1:${ALLOY_PORT}:12345"
     volumes:
-      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro,z
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/log:/var/log:ro
       - /srv/docker/data/monitoring/alloy:/var/lib/alloy/data:z
+      - /etc/machine-id:/etc/machine-id:ro
+    security_opt:
+      - label=disable
     command:
       - run
       - /etc/alloy/config.alloy
@@ -111,7 +114,7 @@ services:
       - monitoring
     depends_on:
       - loki
-    user: "0:0"
+    user: 0:0
     labels:
       glance.parent: monitoring
       glance.name: Alloy
@@ -212,6 +215,7 @@ services:
     environment:
       - NB_SETUP_KEY=${NB_SETUP_KEY}
       - NB_ENABLE_ROSENPASS=true
+      - NB_LAZY_CONN=false
     volumes:
       - netbird-state:/var/lib/netbird
     ports:

@@ -1,0 +1,43 @@
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: ivpn
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${IVPN_WIREGUARD_PRIVATE_KEY:?Set your IVPN WireGuard private key}
+      WIREGUARD_ADDRESSES: ${IVPN_WIREGUARD_ADDRESSES:?Set your IVPN-assigned WireGuard address}
+      FIREWALL_INPUT_PORTS: "4444"
+    ports:
+      - "127.0.0.1:8081:4444"
+    restart: unless-stopped
+
+  degoog:
+    image: ghcr.io/degoog-org/degoog:latest
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    volumes:
+      - /srv/docker/data/degoog/data:/app/data:Z
+    environment:
+      DEGOOG_SETTINGS_PASSWORDS: ${DEGOOG_SETTINGS_PASSWORDS:?Set an admin password}
+      DEGOOG_PUBLIC_INSTANCE: "true"
+    restart: unless-stopped
+
+  degoog-mcp:
+    image: ghcr.io/degoog-org/mcp:latest
+    depends_on:
+      - gluetun
+      - degoog
+    ports:
+      - "127.0.0.1:4443:4443"
+    volumes:
+      - /srv/docker/data/degoog/mcp-data:/data:Z
+    environment:
+      DEGOOG_MCP_DEGOOG_URL: "http://gluetun:4444"
+      DEGOOG_MCP_AUTH_TOKEN: ${DEGOOG_MCP_AUTH_TOKEN:?Set an MCP bearer token}
+    restart: unless-stopped
+
