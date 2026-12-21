@@ -1,10 +1,10 @@
 # Self-Hosted Server Security Assessment — Public Report
 
-**Author:** Liam Nicoll
-**Contact:** https://github.com/technicalitics · https://www.linkedin.com/in/liam-nicoll/
-**Engagement window:** 2026-11-20 – 2026-12-05
-**Report date:** 2026-12-14
-**Classification:** Public — sanitized
+**Author:** Liam Nicoll  
+**Contact:** https://github.com/technicalitics · https://www.linkedin.com/in/liam-nicoll/  
+**Engagement window:** 2026-11-20 – 2026-12-05  
+**Report date:** 2026-12-14  
+**Classification:** Public — sanitized  
 
 ---
 
